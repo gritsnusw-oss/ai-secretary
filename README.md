@@ -41,12 +41,13 @@ Write "Dentist on 25 Dec at 2pm" (or "นัดหมอฟัน 25 ธ.ค. �
    firebase deploy --only firestore:rules,storage,functions
    ```
    The functions region is `asia-southeast1` (`functions/src/index.ts` and `EXPO_PUBLIC_FUNCTIONS_REGION`); change both together.
-4. App:
+4. Web app on Firebase Hosting (a link that opens on any phone, no Expo Go):
    ```bash
    npm install
-   npx expo start        # scan with Expo Go, or build a dev client
+   npm run deploy:web     # builds into dist/ and publishes to https://YOUR_PROJECT_ID.web.app
    ```
-   Notifications and the camera need a real device. For store builds use EAS (`npx eas-cli@latest build`).
+   On the phone, open the link and choose "Add to Home Screen" to get an app icon. Run `npx expo start --web` to try it on the computer first.
+5. Native app (optional, needed for phone notifications): `npx expo start` and scan with Expo Go, or build with EAS (`npx eas-cli@latest build`).
 
 Models default to `claude-haiku-5-5` (filing) and `claude-sonnet-5-5` (questions); override with the `CLASSIFY_MODEL` / `ASK_MODEL` function env vars.
 
@@ -54,6 +55,7 @@ Models default to `claude-haiku-5-5` (filing) and `claude-sonnet-5-5` (questions
 
 - PDFs and images up to 20 MB; images must be JPEG, PNG, GIF or WebP.
 - "Ask" sends the user's 300 most recent items to Claude. For a much larger archive, add an embedding index.
+- **Web version:** it cannot schedule phone notifications (browsers need Web Push for that). Appointments still show in the Agenda and on Home. Use the native app for notifications, or add Web Push later.
 - Reminders live on the phone that has the app. Deleting the app, or turning notifications off in the phone's settings, stops them. On Android 12+ exact timing needs the "Alarms & reminders" permission; without it Android may delay a reminder by a few minutes.
 - Phones running aggressive battery savers (some Android brands) can suppress notifications for apps that are not recently opened.
 - Deleting an account's data and a privacy policy are needed before a public store release.

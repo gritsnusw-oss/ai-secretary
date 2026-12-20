@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { signOut } from '@firebase/auth';
-import * as Notifications from 'expo-notifications';
 import { auth } from '../../lib/firebase';
 import { CUSTOM_COLORS } from '../../lib/categories';
 import { addCategory, removeCategory, useArchive } from '../../lib/data';
 import { TKey, useI18n } from '../../lib/i18n';
-import { ensurePermission } from '../../lib/notifications';
+import { confirmAction } from '../../lib/dialog';
+import { ensurePermission, notificationsBlocked, remindersSupported } from '../../lib/notifications';
 import { LEAD_OPTIONS, usePrefs } from '../../lib/prefs';
 import { Button, ScreenHeader, TAB_BAR_SPACE, s, useCategoryName, useTheme } from '../../lib/ui';
 
@@ -24,7 +24,7 @@ export default function Settings() {
 
   // Tell the user when the phone itself has notifications turned off for this app.
   useEffect(() => {
-    if (prefs.remindersOn) Notifications.getPermissionsAsync().then((p) => setBlocked(!p.granted && !p.canAskAgain));
+    if (prefs.remindersOn) notificationsBlocked().then(setBlocked);
   }, [prefs.remindersOn]);
 
   async function toggleReminders(on: boolean) {
@@ -42,10 +42,8 @@ export default function Settings() {
     setName('');
   }
   const confirmRemove = (id: string) =>
-    Alert.alert(t('confirmDelete'), undefined, [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('delete'), style: 'destructive', onPress: () => removeCategory(id, items.filter((i) => i.category === id)) },
-    ]);
+    confirmAction(t('confirmDelete'), () => removeCategory(id, items.filter((i) => i.category === id)),
+      { ok: t('delete'), cancel: t('cancel') });
 
   const label = [s.title, { color: th.text }];
   return (
@@ -59,29 +57,38 @@ export default function Settings() {
         ))}
       </View>
 
-      <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: th.card, borderRadius: 18, padding: 14 }, th.shadow]}>
-        <View style={{ flex: 1 }}>
-          <Text style={label}>{t('reminders')}</Text>
-          <Text style={{ color: th.sub }}>{t('remindersHint')}</Text>
-        </View>
-        <Switch value={prefs.remindersOn} onValueChange={toggleReminders} />
-      </View>
-      {prefs.remindersOn && blocked && <Text style={{ color: '#dc2626' }}>{t('notifOff')}</Text>}
-      {prefs.remindersOn && (
+      {remindersSupported ? (
         <>
-          <Text style={{ color: th.sub, fontWeight: '600' }}>{t('remindMe')}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {LEAD_OPTIONS.map((m) => {
-              const on = prefs.leads.includes(m);
-              return (
-                <Pressable key={m} onPress={() => toggleLead(m)}
-                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: on ? th.primary : th.card }}>
-                  <Text style={{ color: on ? '#fff' : th.text }}>{t(LEAD_LABEL[m])}</Text>
-                </Pressable>
-              );
-            })}
+        <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: th.card, borderRadius: 18, padding: 14 }, th.shadow]}>
+          <View style={{ flex: 1 }}>
+            <Text style={label}>{t('reminders')}</Text>
+            <Text style={{ color: th.sub }}>{t('remindersHint')}</Text>
           </View>
+          <Switch value={prefs.remindersOn} onValueChange={toggleReminders} />
+        </View>
+        {prefs.remindersOn && blocked && <Text style={{ color: '#dc2626' }}>{t('notifOff')}</Text>}
+        {prefs.remindersOn && (
+          <>
+            <Text style={{ color: th.sub, fontWeight: '600' }}>{t('remindMe')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {LEAD_OPTIONS.map((m) => {
+                const on = prefs.leads.includes(m);
+                return (
+                  <Pressable key={m} onPress={() => toggleLead(m)}
+                    style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: on ? th.primary : th.card }}>
+                    <Text style={{ color: on ? '#fff' : th.text }}>{t(LEAD_LABEL[m])}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        )}
         </>
+      ) : (
+        <View style={[{ backgroundColor: th.card, borderRadius: 18, padding: 14 }, th.shadow]}>
+          <Text style={label}>{t('reminders')}</Text>
+          <Text style={{ color: th.sub, marginTop: 4 }}>{t('webNoReminders')}</Text>
+        </View>
       )}
 
       <Text style={label}>{t('myCategories')}</Text>

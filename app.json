@@ -24,7 +24,15 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "AI Secretary",
+      "shortName": "Secretary",
+      "themeColor": "#2f5bff",
+      "backgroundColor": "#f4f5f9",
+      "display": "standalone",
+      "lang": "th"
     },
     "plugins": [
       "expo-router",

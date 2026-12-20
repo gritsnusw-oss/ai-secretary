@@ -14,6 +14,14 @@ const KEY = 'reminders:v2';
 /** What was scheduled for each item, so we only reschedule when something changed. */
 type Scheduled = Record<string, { sig: string; ids: string[] }>;
 
+export const remindersSupported = true;
+
+/** True when the phone has notifications turned off for this app and will not ask again. */
+export async function notificationsBlocked(): Promise<boolean> {
+  const p = await Notifications.getPermissionsAsync();
+  return !p.granted && !p.canAskAgain;
+}
+
 export async function ensurePermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('reminders', {

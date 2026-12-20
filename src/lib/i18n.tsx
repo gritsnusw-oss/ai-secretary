@@ -34,6 +34,7 @@ const en = {
   authError: 'Could not sign in. Check your email and password.',
   gMorning: 'Good morning', gAfternoon: 'Good afternoon', gEvening: 'Good evening',
   nextUp: 'Next up', noNext: 'Nothing coming up', noNextHint: 'Add an appointment and it shows here.',
+  webNoReminders: 'Phone notifications are not available in the web version yet. Appointments still show in the Agenda and on Home.',
   inMin: 'in {n} min', inHr: 'in {n} h', inDay: 'in {n} d', nowWord: 'now',
 };
 
@@ -67,6 +68,7 @@ const th: typeof en = {
   authError: 'เข้าสู่ระบบไม่สำเร็จ ตรวจสอบอีเมลและรหัสผ่าน',
   gMorning: 'สวัสดีตอนเช้า', gAfternoon: 'สวัสดีตอนบ่าย', gEvening: 'สวัสดีตอนเย็น',
   nextUp: 'นัดถัดไป', noNext: 'ยังไม่มีนัดหมาย', noNextHint: 'เพิ่มนัดหมายแล้วจะแสดงตรงนี้',
+  webNoReminders: 'เวอร์ชันเว็บยังส่งการแจ้งเตือนเข้าโทรศัพท์ไม่ได้ แต่ยังดูนัดหมายได้ในแท็บนัดหมายและหน้าแรก',
   inMin: 'อีก {n} นาที', inHr: 'อีก {n} ชม.', inDay: 'อีก {n} วัน', nowWord: 'ตอนนี้',
 };
 

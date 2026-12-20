@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from '@firebase/auth';
 import { auth } from '../lib/firebase';
+import { notify } from '../lib/dialog';
 import { useI18n } from '../lib/i18n';
 import { Button, s, useTheme } from '../lib/ui';
 
@@ -19,7 +20,7 @@ export default function Login() {
       const fn = signup ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
       await fn(auth, email.trim(), password);
     } catch {
-      Alert.alert(t('authError'));
+      notify(t('authError'));
     } finally {
       setBusy(false);
     }

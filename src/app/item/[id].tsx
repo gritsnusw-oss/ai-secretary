@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { moveItem, removeItem, setDue, useArchive } from '../../lib/data';
 import { isDate, isTime } from '../../lib/datetime';
+import { confirmAction, notify } from '../../lib/dialog';
 import { useI18n } from '../../lib/i18n';
 import { INBOX } from '../../lib/types';
 import { Button, s, useCategoryName, useDueLabel, useTheme } from '../../lib/ui';
@@ -24,12 +25,10 @@ export default function ItemScreen() {
 
   const suggested = categories.find((c) => c.id === item.suggestedCategory);
   const confirmDelete = () =>
-    Alert.alert(t('confirmDelete'), undefined, [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('delete'), style: 'destructive', onPress: async () => { await removeItem(item); router.back(); } },
-    ]);
+    confirmAction(t('confirmDelete'), async () => { await removeItem(item); router.back(); },
+      { ok: t('delete'), cancel: t('cancel') });
   const saveDue = () => {
-    if (!isDate(date) || (time !== '' && !isTime(time))) return Alert.alert(t('invalidDue'));
+    if (!isDate(date) || (time !== '' && !isTime(time))) return notify(t('invalidDue'));
     return setDue(item, date, time || null);
   };
   const h = { color: th.sub, fontWeight: '600' as const, marginTop: 16, marginBottom: 4 };

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { addFile, addNote } from '../../lib/data';
+import { notify } from '../../lib/dialog';
 import { useI18n } from '../../lib/i18n';
 import { Button, ScreenHeader, TAB_BAR_SPACE, s, useTheme } from '../../lib/ui';
 
@@ -18,11 +19,11 @@ export default function Add() {
     setBusy(true);
     try {
       await fn();
-      Alert.alert(t('saved'));
+      notify(t('saved'));
       setTitle(''); setText('');
       router.navigate('/');
     } catch (e: any) {
-      Alert.alert(t('error'), e?.message ?? '');
+      notify(t('error'), e?.message ?? '');
     } finally {
       setBusy(false);
     }
