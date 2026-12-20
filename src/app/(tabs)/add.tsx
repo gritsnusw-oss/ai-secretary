@@ -1,0 +1,66 @@
+import React, { useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
+import { addFile, addNote } from '../../lib/data';
+import { useI18n } from '../../lib/i18n';
+import { Button, s, useTheme } from '../../lib/ui';
+
+export default function Add() {
+  const th = useTheme();
+  const { t } = useI18n();
+  const [title, setTitle] = useState('');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function run(fn: () => Promise<void>) {
+    setBusy(true);
+    try {
+      await fn();
+      Alert.alert(t('saved'));
+      setTitle(''); setText('');
+      router.navigate('/');
+    } catch (e: any) {
+      Alert.alert(t('error'), e?.message ?? '');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const pickPdf = () => run(async () => {
+    const r = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
+    if (r.canceled) return;
+    const f = r.assets[0];
+    await addFile('pdf', f.uri, f.name, 'application/pdf');
+  });
+
+  const fromImage = (camera: boolean) => run(async () => {
+    const perm = camera
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return;
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
+    const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    if (r.canceled) return;
+    const a = r.assets[0];
+    await addFile('image', a.uri, a.fileName ?? `photo-${Date.now()}.jpg`, a.mimeType ?? 'image/jpeg');
+  });
+
+  const input = [s.input, { color: th.text, borderColor: th.border, backgroundColor: th.card }];
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <ScrollView style={{ backgroundColor: th.bg }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+        <Text style={[s.h1, { color: th.text, fontSize: 18 }]}>{t('writeNote')}</Text>
+        <TextInput style={input} placeholder={t('titleOptional')} placeholderTextColor={th.sub} value={title} onChangeText={setTitle} />
+        <TextInput style={[...input, { minHeight: 160, textAlignVertical: 'top' }]} multiline
+          placeholder={t('notePlaceholder')} placeholderTextColor={th.sub} value={text} onChangeText={setText} />
+        <Button label={busy ? t('saving') : t('save')} disabled={busy || !text.trim()} onPress={() => run(() => addNote(text, title))} />
+        <View style={{ height: 1, backgroundColor: th.border, marginVertical: 8 }} />
+        <Button secondary label={`📕 ${t('pickPdf')}`} onPress={pickPdf} disabled={busy} />
+        <Button secondary label={`🖼️ ${t('pickImage')}`} onPress={() => fromImage(false)} disabled={busy} />
+        <Button secondary label={`📷 ${t('takePhoto')}`} onPress={() => fromImage(true)} disabled={busy} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

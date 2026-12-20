@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "AI Secretary",
+    "slug": "ai-secretary",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gritsnusw.aisecretary"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.gritsnusw.aisecretary",
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow AI Secretary to access your photos to archive them.",
+          "cameraPermission": "Allow AI Secretary to use the camera to scan documents."
+        }
+      ],
+      "expo-document-picker",
+      "expo-notifications"
+    ],
+    "scheme": "aisecretary"
+  }
+}

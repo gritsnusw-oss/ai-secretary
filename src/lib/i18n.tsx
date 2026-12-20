@@ -1,0 +1,91 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { getLocales } from 'expo-localization';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export type Lang = 'en' | 'th';
+
+const en = {
+  appName: 'AI Secretary',
+  email: 'Email', password: 'Password', signIn: 'Sign in', signUp: 'Create account',
+  haveAccount: 'Already have an account? Sign in', noAccount: 'New here? Create an account',
+  signOut: 'Sign out', home: 'Home', agenda: 'Agenda', add: 'Add', search: 'Search', settings: 'Settings',
+  inbox: 'Inbox', inboxHint: 'Items the AI is not sure about. Pick a category.',
+  job: 'Job', money: 'Money', personal: 'Personal', health: 'Health', family: 'Family',
+  ideas: 'Ideas', documents: 'Documents',
+  items: 'items', empty: 'Nothing here yet.', recent: 'Recent',
+  writeNote: 'Write a note or an appointment',
+  notePlaceholder: 'e.g. Dentist on 25 Dec at 2pm, or an idea, a bill...',
+  titleOptional: 'Title (optional)', pickPdf: 'Pick a PDF', pickImage: 'Pick an image', takePhoto: 'Take a photo',
+  save: 'Save', saving: 'Saving...', saved: 'Saved. The AI is sorting it.',
+  processing: 'AI is reading...', needsReview: 'Needs review', error: 'Error',
+  category: 'Category', moveTo: 'Move to', delete: 'Delete', confirmDelete: 'Delete this item?', cancel: 'Cancel',
+  summary: 'Summary', content: 'Content', due: 'Due', tags: 'Tags', openFile: 'Open file',
+  aiSuggests: 'AI suggests', confidence: 'confidence',
+  searchPlaceholder: 'Search your archive', askPlaceholder: 'Ask your archive, e.g. "how much was my March electricity bill?"',
+  ask: 'Ask', asking: 'Thinking...', answer: 'Answer', sources: 'Sources', searchTab: 'Search', askTab: 'Ask AI',
+  newCategory: 'New category', categoryName: 'Category name', addCategory: 'Add category', myCategories: 'My categories',
+  language: 'Language', reminders: 'Reminders', remindersHint: 'Get a notification before an appointment or deadline.',
+  remindMe: 'Remind me', atTime: 'At the time', min30: '30 minutes before', hour1: '1 hour before', hour3: '3 hours before', day1: '1 day before',
+  inLead0: 'Now', inLead30: 'In 30 minutes', inLead60: 'In 1 hour', inLead180: 'In 3 hours', inLead1440: 'Tomorrow',
+  agendaEmpty: 'No upcoming appointments. Add one like "Dentist on 25 Dec at 2pm".',
+  dateLabel: 'Date (YYYY-MM-DD)', timeLabel: 'Time (HH:MM)', setDue: 'Appointment', saveDue: 'Save date and time', clearDue: 'Remove',
+  invalidDue: 'Use a date like 2026-12-25 and a time like 14:30.', today: 'Today', tomorrow: 'Tomorrow', allDay: 'No time set (9:00)',
+  notifOff: 'Notifications are turned off for this app. Turn them on in your phone settings to get reminders.',
+  authError: 'Could not sign in. Check your email and password.',
+};
+
+const th: typeof en = {
+  appName: 'เลขาส่วนตัว AI',
+  email: 'อีเมล', password: 'รหัสผ่าน', signIn: 'เข้าสู่ระบบ', signUp: 'สร้างบัญชี',
+  haveAccount: 'มีบัญชีแล้ว? เข้าสู่ระบบ', noAccount: 'ยังไม่มีบัญชี? สร้างบัญชี',
+  signOut: 'ออกจากระบบ', home: 'หน้าแรก', agenda: 'นัดหมาย', add: 'เพิ่ม', search: 'ค้นหา', settings: 'ตั้งค่า',
+  inbox: 'กล่องรอจัดหมวด', inboxHint: 'รายการที่ AI ไม่แน่ใจ กรุณาเลือกหมวดหมู่',
+  job: 'งาน', money: 'การเงิน', personal: 'ส่วนตัว', health: 'สุขภาพ', family: 'ครอบครัว',
+  ideas: 'ไอเดีย', documents: 'เอกสาร',
+  items: 'รายการ', empty: 'ยังไม่มีรายการ', recent: 'ล่าสุด',
+  writeNote: 'เขียนโน้ตหรือนัดหมาย',
+  notePlaceholder: 'เช่น นัดหมอฟัน 25 ธ.ค. บ่ายสอง หรือไอเดีย บิล...',
+  titleOptional: 'ชื่อเรื่อง (ไม่บังคับ)', pickPdf: 'เลือกไฟล์ PDF', pickImage: 'เลือกรูปภาพ', takePhoto: 'ถ่ายรูป',
+  save: 'บันทึก', saving: 'กำลังบันทึก...', saved: 'บันทึกแล้ว AI กำลังจัดหมวดหมู่ให้',
+  processing: 'AI กำลังอ่าน...', needsReview: 'รอตรวจสอบ', error: 'ผิดพลาด',
+  category: 'หมวดหมู่', moveTo: 'ย้ายไปที่', delete: 'ลบ', confirmDelete: 'ลบรายการนี้?', cancel: 'ยกเลิก',
+  summary: 'สรุป', content: 'เนื้อหา', due: 'กำหนด', tags: 'แท็ก', openFile: 'เปิดไฟล์',
+  aiSuggests: 'AI แนะนำ', confidence: 'ความมั่นใจ',
+  searchPlaceholder: 'ค้นหาในคลังของคุณ', askPlaceholder: 'ถามคลังของคุณ เช่น "ค่าไฟเดือนมีนาคมเท่าไหร่?"',
+  ask: 'ถาม', asking: 'กำลังคิด...', answer: 'คำตอบ', sources: 'แหล่งที่มา', searchTab: 'ค้นหา', askTab: 'ถาม AI',
+  newCategory: 'หมวดหมู่ใหม่', categoryName: 'ชื่อหมวดหมู่', addCategory: 'เพิ่มหมวดหมู่', myCategories: 'หมวดหมู่ของฉัน',
+  language: 'ภาษา', reminders: 'การเตือน', remindersHint: 'รับการแจ้งเตือนก่อนถึงนัดหมายหรือกำหนดส่ง',
+  remindMe: 'เตือนฉัน', atTime: 'ตอนถึงเวลา', min30: 'ก่อน 30 นาที', hour1: 'ก่อน 1 ชั่วโมง', hour3: 'ก่อน 3 ชั่วโมง', day1: 'ก่อน 1 วัน',
+  inLead0: 'ถึงเวลาแล้ว', inLead30: 'อีก 30 นาที', inLead60: 'อีก 1 ชั่วโมง', inLead180: 'อีก 3 ชั่วโมง', inLead1440: 'พรุ่งนี้',
+  agendaEmpty: 'ยังไม่มีนัดหมาย ลองเพิ่ม เช่น "นัดหมอฟัน 25 ธ.ค. บ่ายสอง"',
+  dateLabel: 'วันที่ (ปปปป-ดด-วว)', timeLabel: 'เวลา (ชช:นน)', setDue: 'นัดหมาย', saveDue: 'บันทึกวันและเวลา', clearDue: 'ลบ',
+  invalidDue: 'ใช้วันที่แบบ 2026-12-25 และเวลาแบบ 14:30', today: 'วันนี้', tomorrow: 'พรุ่งนี้', allDay: 'ไม่ระบุเวลา (09:00)',
+  notifOff: 'การแจ้งเตือนของแอปนี้ถูกปิดอยู่ เปิดได้ในการตั้งค่าโทรศัพท์เพื่อรับการเตือน',
+  authError: 'เข้าสู่ระบบไม่สำเร็จ ตรวจสอบอีเมลและรหัสผ่าน',
+};
+
+const dict = { en, th };
+export type TKey = keyof typeof en;
+
+function deviceLang(): Lang {
+  return getLocales()[0]?.languageCode === 'th' ? 'th' : 'en';
+}
+
+interface Ctx { lang: Lang; setLang: (l: Lang) => void; t: (k: TKey) => string }
+const I18n = createContext<Ctx>({ lang: 'en', setLang: () => {}, t: (k) => en[k] });
+const KEY = 'pref:lang';
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(deviceLang());
+  useEffect(() => {
+    AsyncStorage.getItem(KEY).then((v) => { if (v === 'en' || v === 'th') setLangState(v); }).catch(() => {});
+  }, []);
+  const value = useMemo<Ctx>(() => ({
+    lang,
+    setLang: (l) => { setLangState(l); AsyncStorage.setItem(KEY, l).catch(() => {}); },
+    t: (k) => dict[lang][k] ?? en[k],
+  }), [lang]);
+  return <I18n.Provider value={value}>{children}</I18n.Provider>;
+}
+
+export const useI18n = () => useContext(I18n);
