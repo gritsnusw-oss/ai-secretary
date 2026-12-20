@@ -1,4 +1,4 @@
-# AI Secretary
+# Mr. Secretary
 
 A phone app that archives your notes, PDFs and images and files them into categories (Job, Money, Personal, ...) automatically with AI, and reminds you before appointments and deadlines. English and Thai.
 

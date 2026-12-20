@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export type Lang = 'en' | 'th';
 
 const en = {
-  appName: 'AI Secretary',
+  appName: 'Mr. Secretary',
   email: 'Email', password: 'Password', signIn: 'Sign in', signUp: 'Create account',
   haveAccount: 'Already have an account? Sign in', noAccount: 'New here? Create an account',
   signOut: 'Sign out', home: 'Home', agenda: 'Agenda', add: 'Add', search: 'Search', settings: 'Settings',
@@ -40,7 +40,7 @@ const en = {
 };
 
 const th: typeof en = {
-  appName: 'เลขาส่วนตัว AI',
+  appName: 'Mr. Secretary',
   email: 'อีเมล', password: 'รหัสผ่าน', signIn: 'เข้าสู่ระบบ', signUp: 'สร้างบัญชี',
   haveAccount: 'มีบัญชีแล้ว? เข้าสู่ระบบ', noAccount: 'ยังไม่มีบัญชี? สร้างบัญชี',
   signOut: 'ออกจากระบบ', home: 'หน้าแรก', agenda: 'นัดหมาย', add: 'เพิ่ม', search: 'ค้นหา', settings: 'ตั้งค่า',

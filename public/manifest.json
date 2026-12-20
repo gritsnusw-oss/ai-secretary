@@ -1,6 +1,6 @@
 {
-  "name": "AI Secretary",
-  "short_name": "Secretary",
+  "name": "Mr. Secretary",
+  "short_name": "Mr. Secretary",
   "description": "Archive notes, PDFs and images, sort them with AI, and see your appointments.",
   "start_url": "/",
   "scope": "/",

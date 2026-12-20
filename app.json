@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AI Secretary",
+    "name": "Mr. Secretary",
     "slug": "ai-secretary",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -27,8 +27,8 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "AI Secretary",
-      "shortName": "Secretary",
+      "name": "Mr. Secretary",
+      "shortName": "Mr. Secretary",
       "themeColor": "#2f5bff",
       "backgroundColor": "#f4f5f9",
       "display": "standalone",
@@ -40,8 +40,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow AI Secretary to access your photos to archive them.",
-          "cameraPermission": "Allow AI Secretary to use the camera to scan documents."
+          "photosPermission": "Allow Mr. Secretary to access your photos to archive them.",
+          "cameraPermission": "Allow Mr. Secretary to use the camera to scan documents."
         }
       ],
       "expo-document-picker",
