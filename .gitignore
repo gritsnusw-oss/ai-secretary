@@ -49,3 +49,6 @@ functions/.secret.local
 firebase-debug.log
 functions/lib/
 .firebaserc
+
+# Local backups
+*.zip
