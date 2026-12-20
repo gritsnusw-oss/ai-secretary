@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { addFile, addNote } from '../../lib/data';
 import { useI18n } from '../../lib/i18n';
-import { Button, s, useTheme } from '../../lib/ui';
+import { Button, ScreenHeader, TAB_BAR_SPACE, s, useTheme } from '../../lib/ui';
 
 export default function Add() {
   const th = useTheme();
@@ -47,16 +47,17 @@ export default function Add() {
     await addFile('image', a.uri, a.fileName ?? `photo-${Date.now()}.jpg`, a.mimeType ?? 'image/jpeg');
   });
 
-  const input = [s.input, { color: th.text, borderColor: th.border, backgroundColor: th.card }];
+  const input = [s.input, { color: th.text, backgroundColor: th.card }, th.shadow];
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <ScrollView style={{ backgroundColor: th.bg }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
-        <Text style={[s.h1, { color: th.text, fontSize: 18 }]}>{t('writeNote')}</Text>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: th.bg }}>
+      <ScreenHeader title={t('add')} />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled">
+        <Text style={{ color: th.sub, fontWeight: '600' }}>{t('writeNote')}</Text>
         <TextInput style={input} placeholder={t('titleOptional')} placeholderTextColor={th.sub} value={title} onChangeText={setTitle} />
         <TextInput style={[...input, { minHeight: 160, textAlignVertical: 'top' }]} multiline
           placeholder={t('notePlaceholder')} placeholderTextColor={th.sub} value={text} onChangeText={setText} />
         <Button label={busy ? t('saving') : t('save')} disabled={busy || !text.trim()} onPress={() => run(() => addNote(text, title))} />
-        <View style={{ height: 1, backgroundColor: th.border, marginVertical: 8 }} />
+        <View style={{ height: 1, backgroundColor: th.border, marginVertical: 6 }} />
         <Button secondary label={`📕 ${t('pickPdf')}`} onPress={pickPdf} disabled={busy} />
         <Button secondary label={`🖼️ ${t('pickImage')}`} onPress={() => fromImage(false)} disabled={busy} />
         <Button secondary label={`📷 ${t('takePhoto')}`} onPress={() => fromImage(true)} disabled={busy} />

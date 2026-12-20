@@ -33,11 +33,11 @@ export default function ItemScreen() {
     return setDue(item, date, time || null);
   };
   const h = { color: th.sub, fontWeight: '600' as const, marginTop: 16, marginBottom: 4 };
-  const input = [s.input, { color: th.text, borderColor: th.border, backgroundColor: th.card, flex: 1 }];
+  const input = [s.input, { color: th.text, backgroundColor: th.card, flex: 1 }, th.shadow];
 
   return (
     <ScrollView style={{ backgroundColor: th.bg }} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: item.title || '' }} />
+      <Stack.Screen options={{ title: item.title || '', headerShadowVisible: false, headerStyle: { backgroundColor: th.bg } }} />
       {item.type === 'image' && item.fileUrl && (
         <Image source={{ uri: item.fileUrl }} style={{ width: '100%', height: 240, borderRadius: 14 }} resizeMode="contain" />
       )}
@@ -79,8 +79,7 @@ export default function ItemScreen() {
         {categories.map((c) => (
           <Pressable key={c.id} onPress={() => moveItem(item, c.id)}
             style={{
-              paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1,
-              borderColor: c.id === item.category ? c.color : th.border,
+              paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999,
               backgroundColor: c.id === item.category ? c.color : th.card,
             }}>
             <Text style={{ color: c.id === item.category ? '#fff' : th.text }}>{c.icon} {catName(c)}</Text>

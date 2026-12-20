@@ -32,6 +32,9 @@ const en = {
   invalidDue: 'Use a date like 2026-12-25 and a time like 14:30.', today: 'Today', tomorrow: 'Tomorrow', allDay: 'No time set (9:00)',
   notifOff: 'Notifications are turned off for this app. Turn them on in your phone settings to get reminders.',
   authError: 'Could not sign in. Check your email and password.',
+  gMorning: 'Good morning', gAfternoon: 'Good afternoon', gEvening: 'Good evening',
+  nextUp: 'Next up', noNext: 'Nothing coming up', noNextHint: 'Add an appointment and it shows here.',
+  inMin: 'in {n} min', inHr: 'in {n} h', inDay: 'in {n} d', nowWord: 'now',
 };
 
 const th: typeof en = {
@@ -62,6 +65,9 @@ const th: typeof en = {
   invalidDue: 'ใช้วันที่แบบ 2026-12-25 และเวลาแบบ 14:30', today: 'วันนี้', tomorrow: 'พรุ่งนี้', allDay: 'ไม่ระบุเวลา (09:00)',
   notifOff: 'การแจ้งเตือนของแอปนี้ถูกปิดอยู่ เปิดได้ในการตั้งค่าโทรศัพท์เพื่อรับการเตือน',
   authError: 'เข้าสู่ระบบไม่สำเร็จ ตรวจสอบอีเมลและรหัสผ่าน',
+  gMorning: 'สวัสดีตอนเช้า', gAfternoon: 'สวัสดีตอนบ่าย', gEvening: 'สวัสดีตอนเย็น',
+  nextUp: 'นัดถัดไป', noNext: 'ยังไม่มีนัดหมาย', noNextHint: 'เพิ่มนัดหมายแล้วจะแสดงตรงนี้',
+  inMin: 'อีก {n} นาที', inHr: 'อีก {n} ชม.', inDay: 'อีก {n} วัน', nowWord: 'ตอนนี้',
 };
 
 const dict = { en, th };

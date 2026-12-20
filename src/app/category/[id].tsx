@@ -17,7 +17,7 @@ export default function CategoryScreen() {
   const title = id === INBOX ? `📥 ${t('inbox')}` : `${cat?.icon ?? ''} ${catName(cat)}`;
   return (
     <>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title, headerShadowVisible: false, headerStyle: { backgroundColor: th.bg } }} />
       <FlatList
         style={{ backgroundColor: th.bg }} contentContainerStyle={{ padding: 16 }}
         data={list} keyExtractor={(i) => i.id}

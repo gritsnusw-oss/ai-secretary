@@ -5,7 +5,7 @@ import { functions } from '../../lib/firebase';
 import { useArchive } from '../../lib/data';
 import { useI18n } from '../../lib/i18n';
 import { searchItems } from '../../lib/search';
-import { Button, ItemRow, s, useTheme } from '../../lib/ui';
+import { Button, ItemRow, ScreenHeader, TAB_BAR_SPACE, tint, s, useTheme } from '../../lib/ui';
 
 type Mode = 'search' | 'ask';
 interface Answer { answer: string; sources: string[] }
@@ -34,15 +34,18 @@ export default function Search() {
     }
   }
 
-  const input = [s.input, { color: th.text, borderColor: th.border, backgroundColor: th.card }];
+  const input = [s.input, { color: th.text, backgroundColor: th.card }, th.shadow];
   const hits = mode === 'search' ? searchItems(items, q) : [];
   const sources = (res?.sources ?? []).map((id) => items.find((i) => i.id === id)).filter(Boolean);
   return (
-    <ScrollView style={{ backgroundColor: th.bg }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
-      <View style={{ flexDirection: 'row', gap: 16 }}>
+    <View style={{ flex: 1, backgroundColor: th.bg }}>
+    <ScreenHeader title={t('search')} />
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled">
+      <View style={{ flexDirection: 'row', gap: 8 }}>
         {(['search', 'ask'] as const).map((m) => (
-          <Pressable key={m} onPress={() => setMode(m)}>
-            <Text style={{ fontWeight: '700', color: mode === m ? th.primary : th.sub }}>{m === 'search' ? t('searchTab') : `✨ ${t('askTab')}`}</Text>
+          <Pressable key={m} onPress={() => setMode(m)}
+            style={{ backgroundColor: mode === m ? th.primary : th.card, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
+            <Text style={{ fontWeight: '700', color: mode === m ? '#fff' : th.text }}>{m === 'search' ? t('searchTab') : `✨ ${t('askTab')}`}</Text>
           </Pressable>
         ))}
       </View>
@@ -54,7 +57,7 @@ export default function Search() {
       {err !== '' && <Text style={{ color: '#dc2626' }}>{err}</Text>}
       {res && (
         <View style={{ gap: 8 }}>
-          <View style={{ backgroundColor: th.card, borderColor: th.border, borderWidth: 1, borderRadius: 14, padding: 14 }}>
+          <View style={[{ backgroundColor: th.card, borderRadius: 18, padding: 16 }, th.shadow]}>
             <Text style={{ color: th.sub, fontWeight: '600', marginBottom: 4 }}>{t('answer')}</Text>
             <Text style={{ color: th.text, fontSize: 16, lineHeight: 22 }}>{res.answer}</Text>
           </View>
@@ -63,5 +66,6 @@ export default function Search() {
         </View>
       )}
     </ScrollView>
+    </View>
   );
 }

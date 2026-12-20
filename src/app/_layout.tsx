@@ -23,7 +23,7 @@ function Gate() {
     return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: th.bg }}><ActivityIndicator /></View>;
   }
   const stack = (
-    <Stack screenOptions={{ headerStyle: { backgroundColor: th.card }, headerTintColor: th.text }}>
+    <Stack screenOptions={{ headerStyle: { backgroundColor: th.bg }, headerTintColor: th.text, headerShadowVisible: false, contentStyle: { backgroundColor: th.bg } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="category/[id]" options={{ title: '' }} />

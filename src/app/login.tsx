@@ -24,11 +24,16 @@ export default function Login() {
       setBusy(false);
     }
   }
-  const input = [s.input, { color: th.text, borderColor: th.border, backgroundColor: th.card }];
+  const input = [s.input, { color: th.text, backgroundColor: th.card }, th.shadow];
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: th.bg, justifyContent: 'center', padding: 24, gap: 12 }}>
-      <Text style={[s.h1, { color: th.text, textAlign: 'center', marginBottom: 12 }]}>🗂️ {t('appName')}</Text>
+      <View style={{ alignItems: 'center', marginBottom: 16 }}>
+        <View style={[{ width: 72, height: 72, borderRadius: 24, backgroundColor: th.primary, alignItems: 'center', justifyContent: 'center' }, th.shadow]}>
+          <Text style={{ fontSize: 34 }}>🗂️</Text>
+        </View>
+        <Text style={{ color: th.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.5, marginTop: 14 }}>{t('appName')}</Text>
+      </View>
       <TextInput style={input} placeholder={t('email')} placeholderTextColor={th.sub} autoCapitalize="none"
         keyboardType="email-address" value={email} onChangeText={setEmail} />
       <TextInput style={input} placeholder={t('password')} placeholderTextColor={th.sub} secureTextEntry

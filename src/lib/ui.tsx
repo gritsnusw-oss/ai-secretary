@@ -1,22 +1,40 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ViewStyle, useColorScheme } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dueAt, localDateString } from './datetime';
 import { TKey, useI18n } from './i18n';
 import { Category, INBOX, Item } from './types';
+
+/** Space that keeps scroll content clear of the floating tab bar. */
+export const TAB_BAR_SPACE = 120;
 
 export function useTheme() {
   const dark = useColorScheme() === 'dark';
   return {
     dark,
-    bg: dark ? '#0b0f14' : '#f6f7f9',
-    card: dark ? '#161c24' : '#ffffff',
-    text: dark ? '#f2f4f7' : '#101828',
-    sub: dark ? '#98a2b3' : '#667085',
-    border: dark ? '#263040' : '#e4e7ec',
-    primary: '#2563eb',
+    bg: dark ? '#0c1018' : '#f4f5f9',
+    card: dark ? '#161c28' : '#ffffff',
+    field: dark ? '#1d2535' : '#f1f3f8',
+    text: dark ? '#f3f5f9' : '#111827',
+    sub: dark ? '#9aa3b5' : '#6b7280',
+    border: dark ? '#252d3d' : '#e7e9f0',
+    primary: dark ? '#5b7cff' : '#2f5bff',
+    hero: dark ? '#1e2d54' : '#14213d',
+    accent: '#ffb703',
+    warnBg: dark ? '#3a2c0a' : '#fff4d6',
+    warnInk: dark ? '#fcd34d' : '#8a5a00',
+    danger: '#e5484d',
+    shadow: {
+      shadowColor: '#101828', shadowOpacity: dark ? 0.45 : 0.08, shadowRadius: 14,
+      shadowOffset: { width: 0, height: 5 }, elevation: 3,
+    } as ViewStyle,
   };
 }
+
+/** A hex colour with transparency, for the soft tinted backgrounds. alpha is 0 to 1. */
+export const tint = (hex: string, alpha: number) =>
+  `${hex}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
 
 export function useCategoryName() {
   const { t } = useI18n();
@@ -36,12 +54,46 @@ export function useDueLabel() {
   };
 }
 
+/** "in 3 h", "in 2 d" until a moment. */
+export function useRelative() {
+  const { t } = useI18n();
+  return (at: Date): string => {
+    const m = Math.round((at.getTime() - Date.now()) / 60000);
+    if (m <= 0) return t('nowWord');
+    if (m < 60) return t('inMin').replace('{n}', String(m));
+    if (m < 1440) return t('inHr').replace('{n}', String(Math.round(m / 60)));
+    return t('inDay').replace('{n}', String(Math.round(m / 1440)));
+  };
+}
+
+/** Large page title used at the top of every tab. */
+export function ScreenHeader({ title, kicker }: { title: string; kicker?: string }) {
+  const th = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 8, backgroundColor: th.bg }}>
+      {kicker ? <Text style={{ color: th.sub, fontWeight: '600', fontSize: 13, marginBottom: 2 }}>{kicker}</Text> : null}
+      <Text style={{ color: th.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.5 }}>{title}</Text>
+    </View>
+  );
+}
+
+export function Chip({ label, color, strong }: { label: string; color: string; strong?: boolean }) {
+  const th = useTheme();
+  return (
+    <View style={{ backgroundColor: strong ? tint('#ffb703', 0.3) : tint(color, 0.14), paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 }}>
+      <Text style={{ color: strong ? th.text : color, fontSize: 11, fontWeight: '700' }}>{label}</Text>
+    </View>
+  );
+}
+
 export function ItemRow({ item, categories }: { item: Item; categories: Category[] }) {
   const th = useTheme();
   const { t } = useI18n();
   const catName = useCategoryName();
   const dueLabel = useDueLabel();
   const cat = categories.find((c) => c.id === item.category);
+  const color = cat?.color ?? th.sub;
   const icon = item.type === 'pdf' ? '📕' : item.type === 'image' ? '🖼️' : '📝';
   const status =
     item.status === 'processing' ? t('processing') : item.status === 'error' ? t('error')
@@ -50,19 +102,20 @@ export function ItemRow({ item, categories }: { item: Item; categories: Category
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/item/[id]', params: { id: item.id } })}
-      style={[s.row, { backgroundColor: th.card, borderColor: th.border }]}
+      style={({ pressed }) => [s.row, th.shadow, { backgroundColor: th.card, opacity: pressed ? 0.85 : 1 }]}
     >
-      <Text style={s.icon}>{icon}</Text>
+      <View style={[s.iconBox, { backgroundColor: tint(color, 0.14) }]}><Text style={{ fontSize: 20 }}>{icon}</Text></View>
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1} style={[s.title, { color: th.text }]}>
           {item.title || item.text.slice(0, 60) || item.fileName || '…'}
         </Text>
-        <Text numberOfLines={2} style={{ color: th.sub, marginTop: 2 }}>
-          {item.summary || item.text.slice(0, 120)}
-        </Text>
-        <Text style={{ color: cat?.color ?? th.sub, marginTop: 4, fontSize: 12, fontWeight: '600' }}>
-          {status}{due ? `  ·  ⏰ ${due}` : ''}
-        </Text>
+        {(item.summary || item.text) ? (
+          <Text numberOfLines={1} style={{ color: th.sub, marginTop: 2, fontSize: 13 }}>{item.summary || item.text.slice(0, 120)}</Text>
+        ) : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+          <Chip label={status} color={color} />
+          {due ? <Chip label={`⏰ ${due}`} color={th.text} strong /> : null}
+        </View>
       </View>
     </Pressable>
   );
@@ -75,18 +128,18 @@ export function Button({ label, onPress, disabled, secondary }: {
   return (
     <Pressable
       onPress={onPress} disabled={disabled}
-      style={[s.btn, { backgroundColor: secondary ? th.card : th.primary, borderColor: th.border, opacity: disabled ? 0.5 : 1 }]}
+      style={({ pressed }) => [s.btn, { backgroundColor: secondary ? th.field : th.primary, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }]}
     >
-      <Text style={{ color: secondary ? th.text : '#fff', fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: secondary ? th.text : '#fff', fontWeight: '700', fontSize: 15 }}>{label}</Text>
     </Pressable>
   );
 }
 
 export const s = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, marginBottom: 10 },
-  icon: { fontSize: 24 },
-  title: { fontSize: 16, fontWeight: '600' },
-  btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, alignItems: 'center', borderWidth: 1 },
-  input: { borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 16 },
+  row: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 18, marginBottom: 10, alignItems: 'center' },
+  iconBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 15, fontWeight: '700' },
+  btn: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, alignItems: 'center' },
+  input: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   h1: { fontSize: 24, fontWeight: '700' },
 });

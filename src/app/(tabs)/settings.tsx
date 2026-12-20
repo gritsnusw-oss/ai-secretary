@@ -8,7 +8,7 @@ import { addCategory, removeCategory, useArchive } from '../../lib/data';
 import { TKey, useI18n } from '../../lib/i18n';
 import { ensurePermission } from '../../lib/notifications';
 import { LEAD_OPTIONS, usePrefs } from '../../lib/prefs';
-import { Button, s, useCategoryName, useTheme } from '../../lib/ui';
+import { Button, ScreenHeader, TAB_BAR_SPACE, s, useCategoryName, useTheme } from '../../lib/ui';
 
 const ICONS = ['📚', '🏠', '🚗', '✈️', '🎓', '🛒', '🐶', '🏋️'];
 const LEAD_LABEL: Record<number, TKey> = { 0: 'atTime', 30: 'min30', 60: 'hour1', 180: 'hour3', 1440: 'day1' };
@@ -49,7 +49,9 @@ export default function Settings() {
 
   const label = [s.title, { color: th.text }];
   return (
-    <ScrollView style={{ backgroundColor: th.bg }} contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
+    <View style={{ flex: 1, backgroundColor: th.bg }}>
+    <ScreenHeader title={t('settings')} />
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_SPACE, gap: 14 }} keyboardShouldPersistTaps="handled">
       <Text style={label}>{t('language')}</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {(['en', 'th'] as const).map((l) => (
@@ -57,7 +59,7 @@ export default function Settings() {
         ))}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: th.card, borderRadius: 18, padding: 14 }, th.shadow]}>
         <View style={{ flex: 1 }}>
           <Text style={label}>{t('reminders')}</Text>
           <Text style={{ color: th.sub }}>{t('remindersHint')}</Text>
@@ -73,8 +75,7 @@ export default function Settings() {
               const on = prefs.leads.includes(m);
               return (
                 <Pressable key={m} onPress={() => toggleLead(m)}
-                  style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1,
-                    borderColor: on ? th.primary : th.border, backgroundColor: on ? th.primary : th.card }}>
+                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: on ? th.primary : th.card }}>
                   <Text style={{ color: on ? '#fff' : th.text }}>{t(LEAD_LABEL[m])}</Text>
                 </Pressable>
               );
@@ -91,12 +92,13 @@ export default function Settings() {
           {!c.key && <Pressable onPress={() => confirmRemove(c.id)}><Text style={{ color: '#dc2626' }}>{t('delete')}</Text></Pressable>}
         </View>
       ))}
-      <TextInput style={[s.input, { color: th.text, borderColor: th.border, backgroundColor: th.card }]}
+      <TextInput style={[s.input, { color: th.text, backgroundColor: th.card }, th.shadow]}
         placeholder={t('categoryName')} placeholderTextColor={th.sub} value={name} onChangeText={setName} />
       <Button label={t('addCategory')} onPress={add} disabled={!name.trim()} />
 
       <Text style={{ color: th.sub, marginTop: 12 }}>{auth.currentUser?.email}</Text>
       <Button secondary label={t('signOut')} onPress={() => signOut(auth)} />
     </ScrollView>
+    </View>
   );
 }
