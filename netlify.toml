@@ -1,0 +1,14 @@
+# Netlify: build the Expo web app and serve it as a single-page app.
+# Set the EXPO_PUBLIC_FIREBASE_* variables (see .env.example) in Netlify under
+# Site configuration > Environment variables. They are baked in when the site is built.
+[build]
+  command = "npx expo export --platform web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

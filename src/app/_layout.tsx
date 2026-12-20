@@ -1,24 +1,34 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ArchiveProvider, AuthProvider, useAuth } from '../lib/data';
-import { I18nProvider } from '../lib/i18n';
+import { configMissing } from '../lib/firebase';
+import { I18nProvider, useI18n } from '../lib/i18n';
 import { useTheme } from '../lib/ui';
 
 function Gate() {
   const { user, ready } = useAuth();
+  const { t } = useI18n();
   const segments = useSegments();
   const th = useTheme();
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || configMissing) return;
     const onLogin = segments[0] === 'login';
     if (!user && !onLogin) router.replace('/login');
     else if (user && onLogin) router.replace('/');
   }, [user, ready, segments]);
 
+  if (configMissing) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: 28, backgroundColor: th.bg }}>
+        <Text style={{ fontSize: 40, textAlign: 'center' }}>⚙️</Text>
+        <Text style={{ color: th.text, fontSize: 16, lineHeight: 24, textAlign: 'center', marginTop: 12 }}>{t('configMissing')}</Text>
+      </View>
+    );
+  }
   if (!ready) {
     return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: th.bg }}><ActivityIndicator /></View>;
   }

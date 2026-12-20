@@ -35,6 +35,7 @@ const en = {
   gMorning: 'Good morning', gAfternoon: 'Good afternoon', gEvening: 'Good evening',
   nextUp: 'Next up', noNext: 'Nothing coming up', noNextHint: 'Add an appointment and it shows here.',
   webNoReminders: 'Phone notifications are not available in the web version yet. Appointments still show in the Agenda and on Home.',
+  configMissing: 'Firebase is not set up. Add the EXPO_PUBLIC_FIREBASE_* values (see .env.example) before building. On Netlify, set them under Site configuration > Environment variables, then deploy again.',
   inMin: 'in {n} min', inHr: 'in {n} h', inDay: 'in {n} d', nowWord: 'now',
 };
 
@@ -69,6 +70,7 @@ const th: typeof en = {
   gMorning: 'สวัสดีตอนเช้า', gAfternoon: 'สวัสดีตอนบ่าย', gEvening: 'สวัสดีตอนเย็น',
   nextUp: 'นัดถัดไป', noNext: 'ยังไม่มีนัดหมาย', noNextHint: 'เพิ่มนัดหมายแล้วจะแสดงตรงนี้',
   webNoReminders: 'เวอร์ชันเว็บยังส่งการแจ้งเตือนเข้าโทรศัพท์ไม่ได้ แต่ยังดูนัดหมายได้ในแท็บนัดหมายและหน้าแรก',
+  configMissing: 'ยังไม่ได้ตั้งค่า Firebase ใส่ค่า EXPO_PUBLIC_FIREBASE_* (ดูไฟล์ .env.example) ก่อนสร้างเว็บ ถ้าใช้ Netlify ให้ตั้งที่ Site configuration > Environment variables แล้ว deploy ใหม่',
   inMin: 'อีก {n} นาที', inHr: 'อีก {n} ชม.', inDay: 'อีก {n} วัน', nowWord: 'ตอนนี้',
 };
 
