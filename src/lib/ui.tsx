@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle, useColorScheme } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, ViewStyle, useColorScheme } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dueAt, localDateString } from './datetime';
@@ -7,7 +7,9 @@ import { TKey, useI18n } from './i18n';
 import { Category, INBOX, Item } from './types';
 
 /** Space that keeps scroll content clear of the floating tab bar. */
-export const TAB_BAR_SPACE = 120;
+/** On the web the host's free-plan badge (e.g. "Deploys by Netlify") sits bottom-right; lift the bar above it. */
+export const WEB_BADGE_LIFT = Platform.OS === 'web' ? 56 : 0;
+export const TAB_BAR_SPACE = 120 + WEB_BADGE_LIFT;
 
 export function useTheme() {
   const dark = useColorScheme() === 'dark';

@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { addFile, addNote } from '../../lib/data';
 import { notify } from '../../lib/dialog';
+import { AI_ENABLED } from '../../lib/config';
 import { useI18n } from '../../lib/i18n';
 import { Button, ScreenHeader, TAB_BAR_SPACE, s, useTheme } from '../../lib/ui';
 
@@ -19,7 +20,7 @@ export default function Add() {
     setBusy(true);
     try {
       await fn();
-      notify(t('saved'));
+      notify(t(AI_ENABLED ? 'saved' : 'savedLocal'));
       setTitle(''); setText('');
       router.navigate('/');
     } catch (e: any) {

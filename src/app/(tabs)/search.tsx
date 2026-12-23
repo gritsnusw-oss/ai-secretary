@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../lib/firebase';
 import { useArchive } from '../../lib/data';
+import { AI_ENABLED } from '../../lib/config';
 import { useI18n } from '../../lib/i18n';
 import { searchItems } from '../../lib/search';
 import { Button, ItemRow, ScreenHeader, TAB_BAR_SPACE, tint, s, useTheme } from '../../lib/ui';
@@ -41,14 +42,14 @@ export default function Search() {
     <View style={{ flex: 1, backgroundColor: th.bg }}>
     <ScreenHeader title={t('search')} />
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled">
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      {AI_ENABLED && <View style={{ flexDirection: 'row', gap: 8 }}>
         {(['search', 'ask'] as const).map((m) => (
           <Pressable key={m} onPress={() => setMode(m)}
             style={{ backgroundColor: mode === m ? th.primary : th.card, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
             <Text style={{ fontWeight: '700', color: mode === m ? '#fff' : th.text }}>{m === 'search' ? t('searchTab') : `✨ ${t('askTab')}`}</Text>
           </Pressable>
         ))}
-      </View>
+      </View>}
       <TextInput style={[...input, mode === 'ask' ? { minHeight: 80, textAlignVertical: 'top' } : null]}
         multiline={mode === 'ask'} placeholder={mode === 'search' ? t('searchPlaceholder') : t('askPlaceholder')}
         placeholderTextColor={th.sub} value={q} onChangeText={setQ} autoCapitalize="none" />

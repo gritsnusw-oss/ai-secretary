@@ -6,7 +6,7 @@ import { useArchive } from '../../lib/data';
 import { useI18n } from '../../lib/i18n';
 import { syncReminders } from '../../lib/notifications';
 import { usePrefs } from '../../lib/prefs';
-import { tint, useTheme } from '../../lib/ui';
+import { WEB_BADGE_LIFT, tint, useTheme } from '../../lib/ui';
 
 const icon = (e: string) => () => <Text style={{ fontSize: 20 }}>{e}</Text>;
 const LEAD_KEYS = { 0: 'inLead0', 30: 'inLead30', 60: 'inLead60', 180: 'inLead180', 1440: 'inLead1440' } as const;
@@ -39,7 +39,7 @@ export default function TabsLayout() {
       tabBarItemStyle: { borderRadius: 18, marginHorizontal: 1, marginVertical: 6 },
       // A floating rounded bar, so content scrolls underneath it.
       tabBarStyle: {
-        position: 'absolute', left: 12, right: 12, bottom: Math.max(insets.bottom, 12),
+        position: 'absolute', left: 12, right: 12, bottom: Math.max(insets.bottom, 12) + WEB_BADGE_LIFT,
         height: 66, borderRadius: 26, borderTopWidth: 0, backgroundColor: th.card, paddingHorizontal: 4, ...th.shadow,
       },
     }}>

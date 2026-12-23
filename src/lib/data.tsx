@@ -7,6 +7,8 @@ import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage
 import { auth, db, storage } from './firebase';
 import { BUILTIN } from './categories';
 import { localDateString, localTimeString } from './datetime';
+import { classifyLocal, titleFrom } from './classifyLocal';
+import { AI_ENABLED } from './config';
 import { parseWhen } from './parseWhen';
 import { Category, Item, ItemType } from './types';
 
@@ -79,9 +81,20 @@ const nowStamp = () => ({ createdAt: Date.now(), localDate: localDateString(), l
 export async function addNote(text: string, title?: string) {
   // The phone reads dates itself first, so an appointment shows up even before the AI has looked at it.
   const when = parseWhen(`${title ?? ''} ${text}`);
+  // Without the AI backend the phone files the note itself, from keywords.
+  let filing: Record<string, unknown> = { category: 'inbox', status: 'processing' };
+  if (!AI_ENABLED) {
+    const custom = (await getDocs(catsCol(uid()))).docs.map((d) => ({ ...d.data(), id: d.id }) as Category);
+    const guess = classifyLocal(`${title ?? ''} ${text}`, custom, !!when.dueEndDate);
+    filing = guess
+      ? { category: guess.category, confidence: guess.confidence, status: 'done' }
+      : { category: 'inbox', status: 'needs_review' };
+    filing.title = title?.trim() || titleFrom(text);
+    filing.summary = text.trim().slice(0, 140);
+  }
   await addDoc(itemsCol(uid()), {
     type: 'note', title: title?.trim() ?? '', text: text.trim(), tags: [],
-    category: 'inbox', status: 'processing', ...nowStamp(),
+    ...filing, ...(filing.title ? { title: filing.title } : {}), ...nowStamp(),
     ...(when.dueDate ? {
       dueDate: when.dueDate, dueTime: when.dueTime,
       ...(when.dueEndDate ? { dueEndDate: when.dueEndDate } : {}),
@@ -99,7 +112,7 @@ export async function addFile(
   await uploadBytes(ref(storage, path), blob, { contentType: mimeType });
   const fileUrl = await getDownloadURL(ref(storage, path));
   await addDoc(itemsCol(id), {
-    type, title: fileName, text: '', tags: [], category: 'inbox', status: 'processing',
+    type, title: fileName, text: '', tags: [], category: 'inbox', status: AI_ENABLED ? 'processing' : 'needs_review',
     storagePath: path, fileUrl, fileName, mimeType, ...nowStamp(),
   });
 }
