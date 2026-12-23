@@ -1,15 +1,15 @@
-import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, ViewStyle, useColorScheme } from 'react-native';
-import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View, ViewStyle, useColorScheme } from 'react-native';
+import { router, usePathname } from 'expo-router';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useArchive } from './data';
 import { dueAt, localDateString } from './datetime';
 import { TKey, useI18n } from './i18n';
 import { Category, INBOX, Item } from './types';
 
-/** Space that keeps scroll content clear of the floating tab bar. */
-/** On the web the host's free-plan badge (e.g. "Deploys by Netlify") sits bottom-right; lift the bar above it. */
-export const WEB_BADGE_LIFT = Platform.OS === 'web' ? 56 : 0;
-export const TAB_BAR_SPACE = 120 + WEB_BADGE_LIFT;
+/** Bottom padding for scrolling pages (leaves room for a host badge such as "Deploys by Netlify"). */
+export const TAB_BAR_SPACE = 72;
 
 export function useTheme() {
   const dark = useColorScheme() === 'dark';
@@ -69,14 +69,98 @@ export function useRelative() {
   };
 }
 
-/** Large page title used at the top of every tab. */
+const MENU: { path: string; label: TKey; emoji: string }[] = [
+  { path: '/', label: 'home', emoji: '🏠' },
+  { path: '/agenda', label: 'agenda', emoji: '📅' },
+  { path: '/search', label: 'search', emoji: '🔎' },
+  { path: '/settings', label: 'settings', emoji: '⚙️' },
+];
+
+function CircleButton({ onPress, children, label }: { onPress: () => void; children: React.ReactNode; label: string }) {
+  const th = useTheme();
+  return (
+    <Pressable
+      onPress={onPress} accessibilityLabel={label} accessibilityRole="button"
+      style={({ pressed }) => [{
+        width: 46, height: 46, borderRadius: 23, backgroundColor: th.card, alignItems: 'center',
+        justifyContent: 'center', opacity: pressed ? 0.8 : 1,
+      }, th.shadow]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+/** Top row on every page: profile and Add on the left, a menu (Schedule, Search, Settings) on the right. */
+function TopBar() {
+  const th = useTheme();
+  const { t } = useI18n();
+  const { nickname } = useArchive();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const go = (path: string) => { setOpen(false); router.navigate(path as never); };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Pressable
+          onPress={() => go('/')} accessibilityLabel={t('home')}
+          style={{
+            width: 46, height: 46, borderRadius: 23, backgroundColor: th.primary, alignItems: 'center',
+            justifyContent: 'center', zIndex: 1, borderWidth: 2, borderColor: th.bg,
+          }}
+        >
+          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 18 }}>{Array.from(nickname || '🙂')[0].toUpperCase()}</Text>
+        </Pressable>
+        <View style={{ marginLeft: -6 }}>
+          <CircleButton label={t('add')} onPress={() => go('/add')}>
+            <Svg width={20} height={20} viewBox="0 0 24 24" stroke={th.text} strokeWidth={2} strokeLinecap="round" fill="none">
+              <Path d="M12 5v14M5 12h14" />
+            </Svg>
+          </CircleButton>
+        </View>
+      </View>
+      <CircleButton label="Menu" onPress={() => setOpen(true)}>
+        <Svg width={20} height={20} viewBox="0 0 24 24" stroke={th.text} strokeWidth={2} strokeLinecap="round" fill="none">
+          <Path d="M4 7h16M4 12h16M4 17h16" />
+        </Svg>
+      </CircleButton>
+
+      <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.25)' }} onPress={() => setOpen(false)}>
+          <View style={[{
+            position: 'absolute', top: 76, right: 20, width: 220, backgroundColor: th.card, borderRadius: 22, padding: 8,
+          }, th.shadow]}>
+            {MENU.map((m) => {
+              const active = pathname === m.path;
+              return (
+                <Pressable
+                  key={m.path} onPress={() => go(m.path)}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14,
+                    borderRadius: 16, backgroundColor: active ? tint(th.primary, 0.12) : 'transparent',
+                  }}
+                >
+                  <Text style={{ fontSize: 18 }}>{m.emoji}</Text>
+                  <Text style={{ color: active ? th.primary : th.text, fontWeight: '700', fontSize: 16 }}>{t(m.label)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
+/** Top bar plus the large page title, used at the top of every main page. */
 export function ScreenHeader({ title, kicker }: { title: string; kicker?: string }) {
   const th = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 8, backgroundColor: th.bg }}>
+      <TopBar />
       {kicker ? <Text style={{ color: th.sub, fontWeight: '600', fontSize: 13, marginBottom: 2 }}>{kicker}</Text> : null}
-      <Text style={{ color: th.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.5 }}>{title}</Text>
+      <Text style={{ color: th.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.6 }}>{title}</Text>
     </View>
   );
 }

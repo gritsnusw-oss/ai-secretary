@@ -15,7 +15,7 @@ const en = {
   emailPh: 'you@example.com', passwordPh: 'Enter your password', passwordNewPh: 'At least 6 characters',
   forgot: 'Forgot password?', resetSent: 'We sent a password reset link to your email.', resetNeedEmail: 'Enter your email first.',
   newTo: 'New to Mr. Secretary?', createLink: 'Create an account', haveLead: 'Already have an account?', loginLink: 'Log in',
-  signOut: 'Sign out', home: 'Home', agenda: 'Agenda', add: 'Add', search: 'Search', settings: 'Settings',
+  signOut: 'Sign out', home: 'Home', agenda: 'Schedule', add: 'Add', search: 'Search', settings: 'Settings',
   inbox: 'Inbox', inboxHint: 'Items the AI is not sure about. Pick a category.',
   job: 'Job', money: 'Money', personal: 'Personal', health: 'Health', family: 'Family',
   ideas: 'Ideas', documents: 'Documents',
