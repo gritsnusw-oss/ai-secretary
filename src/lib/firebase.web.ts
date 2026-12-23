@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { browserLocalPersistence, getAuth, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { getFunctions } from 'firebase/functions';
@@ -17,7 +17,17 @@ const config = {
 
 const app = getApps().length ? getApp() : initializeApp(config);
 
-export const auth = getAuth(app);
+// Stay signed in on this browser until the user taps Sign out (survives closing the tab and the browser).
+function makeAuth() {
+  try {
+    return initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+  } catch {
+    return getAuth(app); // already initialised (fast refresh)
+  }
+}
+export const auth = makeAuth();
+// Ask the browser not to evict the stored sign-in when disk space is low.
+if (typeof navigator !== 'undefined') navigator.storage?.persist?.().catch(() => {});
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 export const functions = getFunctions(app, process.env.EXPO_PUBLIC_FUNCTIONS_REGION ?? 'asia-southeast1');

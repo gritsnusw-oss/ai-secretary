@@ -50,7 +50,8 @@ export function useDueLabel() {
     const today = localDateString();
     const tomorrow = localDateString(new Date(Date.now() + 86_400_000));
     const day = item.dueDate === today ? t('today') : item.dueDate === tomorrow ? t('tomorrow') : item.dueDate;
-    return item.dueTime ? `${day} ${item.dueTime}` : day;
+    const first = item.dueTime ? `${day} ${item.dueTime}` : day;
+    return item.dueEndDate && item.dueEndDate !== item.dueDate ? `${first} → ${item.dueEndDate}` : first;
   };
 }
 

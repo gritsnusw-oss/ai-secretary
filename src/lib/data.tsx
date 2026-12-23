@@ -7,6 +7,7 @@ import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage
 import { auth, db, storage } from './firebase';
 import { BUILTIN } from './categories';
 import { localDateString, localTimeString } from './datetime';
+import { parseWhen } from './parseWhen';
 import { Category, Item, ItemType } from './types';
 
 /* ---------- auth ---------- */
@@ -23,18 +24,25 @@ export const useAuth = () => useContext(AuthCtx);
 
 /* ---------- archive (items + categories) ---------- */
 
-interface ArchiveState { items: Item[]; categories: Category[]; loading: boolean }
-const ArchiveCtx = createContext<ArchiveState>({ items: [], categories: [], loading: true });
+interface ArchiveState { items: Item[]; categories: Category[]; loading: boolean; nickname: string; profileLoaded: boolean }
+const ArchiveCtx = createContext<ArchiveState>({ items: [], categories: [], loading: true, nickname: '', profileLoaded: false });
 
 const itemsCol = (uid: string) => collection(db, 'users', uid, 'items');
 const catsCol = (uid: string) => collection(db, 'users', uid, 'categories');
+const profileDoc = (uid: string) => doc(db, 'users', uid, 'profile', 'me');
 
 export function ArchiveProvider({ uid, children }: { uid: string; children: React.ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [nickname, setNickname] = useState('');
+  const [profileLoaded, setProfileLoaded] = useState(false);
 
   useEffect(() => {
+    const unsubProfile = onSnapshot(profileDoc(uid), (snap) => {
+      setNickname(String(snap.data()?.nickname ?? ''));
+      setProfileLoaded(true);
+    }, () => setProfileLoaded(true));
     const unsubItems = onSnapshot(query(itemsCol(uid), orderBy('createdAt', 'desc')), (snap) => {
       setItems(snap.docs.map((d) => ({ tags: [], text: '', ...d.data(), id: d.id }) as unknown as Item));
       setLoading(false);
@@ -49,10 +57,10 @@ export function ArchiveProvider({ uid, children }: { uid: string; children: Reac
       }
       setCategories(snap.docs.map((d) => ({ ...d.data(), id: d.id }) as Category));
     });
-    return () => { unsubItems(); unsubCats(); };
+    return () => { unsubItems(); unsubCats(); unsubProfile(); };
   }, [uid]);
 
-  return <ArchiveCtx.Provider value={{ items, categories, loading }}>{children}</ArchiveCtx.Provider>;
+  return <ArchiveCtx.Provider value={{ items, categories, loading, nickname, profileLoaded }}>{children}</ArchiveCtx.Provider>;
 }
 export const useArchive = () => useContext(ArchiveCtx);
 
@@ -69,9 +77,15 @@ const nowStamp = () => ({ createdAt: Date.now(), localDate: localDateString(), l
 
 /** Items start as "processing"; the Cloud Function fills in category/title/summary/date/time. */
 export async function addNote(text: string, title?: string) {
+  // The phone reads dates itself first, so an appointment shows up even before the AI has looked at it.
+  const when = parseWhen(`${title ?? ''} ${text}`);
   await addDoc(itemsCol(uid()), {
     type: 'note', title: title?.trim() ?? '', text: text.trim(), tags: [],
     category: 'inbox', status: 'processing', ...nowStamp(),
+    ...(when.dueDate ? {
+      dueDate: when.dueDate, dueTime: when.dueTime,
+      ...(when.dueEndDate ? { dueEndDate: when.dueEndDate } : {}),
+    } : {}),
   });
 }
 
@@ -90,6 +104,11 @@ export async function addFile(
   });
 }
 
+/** The name the app calls the user by. */
+export async function saveNickname(name: string) {
+  await setDoc(profileDoc(uid()), { nickname: name.trim().slice(0, 30) }, { merge: true });
+}
+
 /** Manual move. Marked `corrected` so the AI can learn from it next time. */
 export async function moveItem(item: Item, category: string) {
   await updateDoc(doc(itemsCol(uid()), item.id), {
@@ -99,9 +118,10 @@ export async function moveItem(item: Item, category: string) {
 }
 
 /** Set or clear the appointment date and time by hand (e.g. when the AI misread it). */
-export async function setDue(item: Item, date: string | null, time: string | null) {
+export async function setDue(item: Item, date: string | null, time: string | null, endDate: string | null = null) {
   await updateDoc(doc(itemsCol(uid()), item.id), {
     dueDate: date ?? deleteField(), dueTime: date && time ? time : deleteField(),
+    dueEndDate: date && endDate && endDate > date ? endDate : deleteField(),
   });
 }
 

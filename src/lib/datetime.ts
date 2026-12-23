@@ -32,6 +32,14 @@ export function dueAt(item: Pick<Item, 'dueDate' | 'dueTime'>): Date | null {
 /** Upcoming items (due now or later), soonest first. Items due within the last hour still show. */
 export function upcoming(items: Item[], now = Date.now()): Item[] {
   return items
-    .filter((i) => { const t = dueAt(i); return t && t.getTime() >= now - 3600_000; })
+    .filter((i) => {
+      const t = dueAt(i);
+      if (!t) return false;
+      if (i.dueEndDate && isDate(i.dueEndDate)) {
+        const [y, m, d] = i.dueEndDate.split('-').map(Number);
+        if (new Date(y, m - 1, d, 23, 59).getTime() >= now) return true; // trip still running
+      }
+      return t.getTime() >= now - 3600_000;
+    })
     .sort((a, b) => dueAt(a)!.getTime() - dueAt(b)!.getTime());
 }

@@ -18,9 +18,12 @@ export default function ItemScreen() {
   const item = items.find((i) => i.id === id);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   // Fill the editor once the AI has written the date and time.
-  useEffect(() => { setDate(item?.dueDate ?? ''); setTime(item?.dueTime ?? ''); }, [item?.dueDate, item?.dueTime]);
+  useEffect(() => {
+    setDate(item?.dueDate ?? ''); setTime(item?.dueTime ?? ''); setEndDate(item?.dueEndDate ?? '');
+  }, [item?.dueDate, item?.dueTime, item?.dueEndDate]);
   if (!item) return null;
 
   const suggested = categories.find((c) => c.id === item.suggestedCategory);
@@ -28,8 +31,8 @@ export default function ItemScreen() {
     confirmAction(t('confirmDelete'), async () => { await removeItem(item); router.back(); },
       { ok: t('delete'), cancel: t('cancel') });
   const saveDue = () => {
-    if (!isDate(date) || (time !== '' && !isTime(time))) return notify(t('invalidDue'));
-    return setDue(item, date, time || null);
+    if (!isDate(date) || (time !== '' && !isTime(time)) || (endDate !== '' && (!isDate(endDate) || endDate < date))) return notify(t('invalidDue'));
+    return setDue(item, date, time || null, endDate || null);
   };
   const h = { color: th.sub, fontWeight: '600' as const, marginTop: 16, marginBottom: 4 };
   const input = [s.input, { color: th.text, backgroundColor: th.card, flex: 1 }, th.shadow];
@@ -68,6 +71,8 @@ export default function ItemScreen() {
         <TextInput style={input} placeholder={t('timeLabel')} placeholderTextColor={th.sub} value={time}
           onChangeText={setTime} autoCapitalize="none" keyboardType="numbers-and-punctuation" />
       </View>
+      <TextInput style={[...input, { flex: 0, marginTop: 8 }]} placeholder={t('endDateLabel')} placeholderTextColor={th.sub} value={endDate}
+        onChangeText={setEndDate} autoCapitalize="none" keyboardType="numbers-and-punctuation" />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
         <View style={{ flex: 1 }}><Button label={t('saveDue')} onPress={saveDue} disabled={!date} /></View>
         {item.dueDate ? <Button secondary label={t('clearDue')} onPress={() => setDue(item, null, null)} /> : null}

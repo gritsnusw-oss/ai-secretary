@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-nati
 import { signOut } from '@firebase/auth';
 import { auth } from '../../lib/firebase';
 import { CUSTOM_COLORS } from '../../lib/categories';
-import { addCategory, removeCategory, useArchive } from '../../lib/data';
+import { addCategory, removeCategory, saveNickname, useArchive } from '../../lib/data';
 import { TKey, useI18n } from '../../lib/i18n';
 import { confirmAction } from '../../lib/dialog';
 import { ensurePermission, notificationsBlocked, remindersSupported } from '../../lib/notifications';
@@ -16,7 +16,9 @@ const LEAD_LABEL: Record<number, TKey> = { 0: 'atTime', 30: 'min30', 60: 'hour1'
 export default function Settings() {
   const th = useTheme();
   const { t, lang, setLang } = useI18n();
-  const { categories, items } = useArchive();
+  const { categories, items, nickname } = useArchive();
+  const [nick, setNick] = useState('');
+  useEffect(() => setNick(nickname), [nickname]);
   const catName = useCategoryName();
   const [name, setName] = useState('');
   const [prefs, setPrefs] = usePrefs();
@@ -50,6 +52,13 @@ export default function Settings() {
     <View style={{ flex: 1, backgroundColor: th.bg }}>
     <ScreenHeader title={t('settings')} />
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_SPACE, gap: 14 }} keyboardShouldPersistTaps="handled">
+      <Text style={label}>{t('nicknameLabel')}</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <TextInput style={[s.input, { color: th.text, backgroundColor: th.card, flex: 1 }, th.shadow]} value={nick} maxLength={30}
+          onChangeText={setNick} placeholder={t('nicknamePh')} placeholderTextColor={th.sub} />
+        <Button label={t('save')} onPress={() => saveNickname(nick)} disabled={!nick.trim() || nick.trim() === nickname} />
+      </View>
+
       <Text style={label}>{t('language')}</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {(['en', 'th'] as const).map((l) => (

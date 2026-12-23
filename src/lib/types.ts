@@ -15,6 +15,8 @@ export interface Item {
   confidence?: number;
   /** Local calendar date (YYYY-MM-DD) of an appointment or deadline found in the content. */
   dueDate?: string | null;
+  /** Last day of a multi-day event such as a trip (YYYY-MM-DD); empty for a single day. */
+  dueEndDate?: string | null;
   /** Local time (HH:MM, 24h) of the appointment, when the content names one. */
   dueTime?: string | null;
   status: ItemStatus;

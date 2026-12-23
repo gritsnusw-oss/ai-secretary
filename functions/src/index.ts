@@ -112,6 +112,9 @@ export const classifyItem = onDocumentCreated(
         `Resolve relative dates such as "tomorrow", "next Friday", "พรุ่งนี้" or "วันศุกร์หน้า" from today's date. ` +
         `Thai dates may use the Buddhist Era (พ.ศ.): subtract 543 to get the Gregorian year. ` +
         `If the year is missing, use the next occurrence of that date. ` +
+        `A trip or event that spans several days ("11-16 มกรา 70", "Jan 11-16") is one item: due_date is the first day and due_end_date the last day. ` +
+        `A year written with two digits in a Thai note is a Buddhist Era year ("70" is พ.ศ. 2570, which is 2027). ` +
+        `Leave due_end_date null for a single day. ` +
         `Use a date only when the content really contains one; otherwise leave due_date and due_time null. ` +
         `For an appointment, make the title say what it is, such as "Dentist appointment".`;
 
@@ -131,10 +134,11 @@ export const classifyItem = onDocumentCreated(
               summary: { type: 'string', description: 'One or two sentences' },
               tags: { type: 'array', items: { type: 'string' }, description: '2-5 short lowercase tags' },
               due_date: { type: ['string', 'null'], description: 'YYYY-MM-DD date of an appointment or deadline, or null' },
+              due_end_date: { type: ['string', 'null'], description: 'YYYY-MM-DD last day of a multi-day trip or event, or null for a single day' },
               due_time: { type: ['string', 'null'], description: 'HH:MM 24-hour time of the appointment, or null when no time is given' },
               extracted_text: { type: 'string', description: 'For PDFs and images: the full text you can read. Empty for notes.' },
             },
-            required: ['category', 'confidence', 'title', 'summary', 'tags', 'due_date', 'due_time'],
+            required: ['category', 'confidence', 'title', 'summary', 'tags', 'due_date', 'due_end_date', 'due_time'],
           },
         }],
         tool_choice: { type: 'tool', name: 'file_item' },
@@ -145,12 +149,13 @@ export const classifyItem = onDocumentCreated(
       if (!block || block.type !== 'tool_use') throw new Error('Model returned no result');
       const r = block.input as {
         category: string; confidence: number; title: string; summary: string; tags?: string[];
-        due_date?: string | null; due_time?: string | null; extracted_text?: string;
+        due_date?: string | null; due_end_date?: string | null; due_time?: string | null; extracted_text?: string;
       };
 
       const confidence = Math.max(0, Math.min(1, Number(r.confidence) || 0));
       const sure = ids.includes(r.category) && confidence >= MIN_CONFIDENCE;
       const dueDate = r.due_date && isRealDate(r.due_date) ? r.due_date : null;
+      const dueEndDate = dueDate && r.due_end_date && isRealDate(r.due_end_date) && r.due_end_date > dueDate ? r.due_end_date : null;
       await snap.ref.update({
         category: sure ? r.category : 'inbox',
         suggestedCategory: ids.includes(r.category) ? r.category : null,
@@ -160,6 +165,7 @@ export const classifyItem = onDocumentCreated(
         summary: String(r.summary ?? '').slice(0, 600),
         tags: (r.tags ?? []).slice(0, 8).map((t) => String(t).toLowerCase()),
         dueDate,
+        dueEndDate,
         // A time only means something together with a date.
         dueTime: dueDate && r.due_time && TIME_RE.test(r.due_time) ? r.due_time : null,
         ...(item.type === 'note' ? {} : { text: String(r.extracted_text ?? '').slice(0, MAX_TEXT) }),
@@ -213,7 +219,7 @@ export const askArchive = onCall(
       const i = d.data();
       return JSON.stringify({
         id: d.id, added: new Date(i.createdAt).toISOString().slice(0, 10), category: i.category,
-        title: i.title, summary: i.summary, due: i.dueDate, dueTime: i.dueTime, tags: i.tags,
+        title: i.title, summary: i.summary, due: i.dueDate, dueEnd: i.dueEndDate, dueTime: i.dueTime, tags: i.tags,
         text: String(i.text ?? '').slice(0, 600),
       });
     }).join('\n');
@@ -223,7 +229,7 @@ export const askArchive = onCall(
       max_tokens: 2000,
       system:
         `You answer questions using ONLY the user's personal archive below (one JSON item per line). ` +
-        `Today is ${dayName(today)}. "due" and "dueTime" are appointment or deadline dates and times. ` +
+        `Today is ${dayName(today)}. "due", "dueEnd" and "dueTime" are appointment or deadline dates and times; "dueEnd" is the last day of a multi-day trip. ` +
         `If the archive does not contain the answer, say so plainly. Reply in ${lang}. Be concise. ` +
         `List the ids of the items you relied on.\n\nARCHIVE:\n${catalog}`,
       tools: [{

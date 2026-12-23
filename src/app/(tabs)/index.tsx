@@ -18,7 +18,7 @@ function dateLine(lang: string): string {
 export default function Home() {
   const th = useTheme();
   const { t, lang } = useI18n();
-  const { items, categories, loading } = useArchive();
+  const { items, categories, loading, nickname } = useArchive();
   const catName = useCategoryName();
   const dueLabel = useDueLabel();
   const rel = useRelative();
@@ -32,7 +32,7 @@ export default function Home() {
   if (loading) return <ActivityIndicator style={{ flex: 1 }} />;
   return (
     <View style={{ flex: 1, backgroundColor: th.bg }}>
-      <ScreenHeader title={t('appName')} kicker={`${greeting} · ${dateLine(lang)}`} />
+      <ScreenHeader title={nickname ? `${greeting}, ${nickname}` : greeting} kicker={dateLine(lang)} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_SPACE }}>
         {/* The next appointment, front and centre. */}
         <Pressable
