@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { moveItem, removeItem, setDue, useArchive } from '../../lib/data';
+import { moveItem, removeItem, setCompleted, setDue, useArchive } from '../../lib/data';
 import { isDate, isTime } from '../../lib/datetime';
 import { confirmAction, notify } from '../../lib/dialog';
 import { useI18n } from '../../lib/i18n';
@@ -63,6 +63,12 @@ export default function ItemScreen() {
       {item.summary ? <><Text style={h}>{t('summary')}</Text><Text style={{ color: th.text }}>{item.summary}</Text></> : null}
       {item.text ? <><Text style={h}>{t('content')}</Text><Text selectable style={{ color: th.text, lineHeight: 22 }}>{item.text}</Text></> : null}
       {item.tags.length > 0 && <><Text style={h}>{t('tags')}</Text><Text style={{ color: th.text }}>{item.tags.map((x) => `#${x}`).join('  ')}</Text></>}
+
+      {item.dueDate ? (
+        <View style={{ marginTop: 14 }}>
+          <Button secondary={!!item.completed} label={item.completed ? t('markUndone') : `✓ ${t('markDone')}`} onPress={() => setCompleted(item, !item.completed)} />
+        </View>
+      ) : null}
 
       <Text style={h}>{t('setDue')}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>

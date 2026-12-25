@@ -15,21 +15,21 @@ export function useTheme() {
   const dark = useColorScheme() === 'dark';
   return {
     dark,
-    bg: dark ? '#0c1018' : '#f4f5f9',
-    card: dark ? '#161c28' : '#ffffff',
-    field: dark ? '#1d2535' : '#f1f3f8',
-    text: dark ? '#f3f5f9' : '#111827',
-    sub: dark ? '#9aa3b5' : '#6b7280',
-    border: dark ? '#252d3d' : '#e7e9f0',
-    primary: dark ? '#5b7cff' : '#2f5bff',
-    hero: dark ? '#1e2d54' : '#14213d',
+    bg: dark ? '#0f1110' : '#f8f9f7',
+    card: dark ? '#1a1d1b' : '#ffffff',
+    field: dark ? '#242825' : '#f0f1ed',
+    text: dark ? '#f3f5f2' : '#19191d',
+    sub: dark ? '#a4a9a4' : '#625e66',
+    border: dark ? '#2c312d' : '#e4e6e1',
+    primary: dark ? '#b79bdc' : '#5c457c',
+    hero: dark ? '#2a2236' : '#19191d',
     accent: '#ffb703',
     warnBg: dark ? '#3a2c0a' : '#fff4d6',
     warnInk: dark ? '#fcd34d' : '#8a5a00',
     danger: '#e5484d',
     shadow: {
-      shadowColor: '#101828', shadowOpacity: dark ? 0.45 : 0.08, shadowRadius: 14,
-      shadowOffset: { width: 0, height: 5 }, elevation: 3,
+      shadowColor: '#101828', shadowOpacity: dark ? 0.4 : 0.05, shadowRadius: 10,
+      shadowOffset: { width: 0, height: 3 }, elevation: 2,
     } as ViewStyle,
   };
 }
@@ -83,7 +83,7 @@ function CircleButton({ onPress, children, label }: { onPress: () => void; child
       onPress={onPress} accessibilityLabel={label} accessibilityRole="button"
       style={({ pressed }) => [{
         width: 46, height: 46, borderRadius: 23, backgroundColor: th.card, alignItems: 'center',
-        justifyContent: 'center', opacity: pressed ? 0.8 : 1,
+        justifyContent: 'center', opacity: pressed ? 0.8 : 1, borderWidth: 1, borderColor: th.border,
       }, th.shadow]}
     >
       {children}
@@ -92,7 +92,7 @@ function CircleButton({ onPress, children, label }: { onPress: () => void; child
 }
 
 /** Top row on every page: profile and Add on the left, a menu (Schedule, Search, Settings) on the right. */
-function TopBar() {
+export function TopBar() {
   const th = useTheme();
   const { t } = useI18n();
   const { nickname } = useArchive();
@@ -152,16 +152,37 @@ function TopBar() {
   );
 }
 
-/** Top bar plus the large page title, used at the top of every main page. */
-export function ScreenHeader({ title, kicker }: { title: string; kicker?: string }) {
+/** Small coloured dot plus an uppercase label, e.g. "● PLANNER" (the Figma section label). */
+export function DotLabel({ label, color }: { label: string; color?: string }) {
+  const th = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color ?? th.primary }} />
+      <Text style={{ color: th.primary, fontWeight: '700', fontSize: 11, letterSpacing: 1.4 }}>{label.toUpperCase()}</Text>
+    </View>
+  );
+}
+
+/** Safe-area padding plus the top bar (profile, Add, menu) that opens every main page. */
+export function PageTop({ children }: { children?: React.ReactNode }) {
   const th = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 8, backgroundColor: th.bg }}>
+    <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 6, backgroundColor: th.bg }}>
       <TopBar />
-      {kicker ? <Text style={{ color: th.sub, fontWeight: '600', fontSize: 13, marginBottom: 2 }}>{kicker}</Text> : null}
-      <Text style={{ color: th.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.6 }}>{title}</Text>
+      {children}
     </View>
+  );
+}
+
+/** Top bar plus the large page title, used at the top of every main page. */
+export function ScreenHeader({ title, kicker }: { title: string; kicker?: string }) {
+  const th = useTheme();
+  return (
+    <PageTop>
+      {kicker ? <Text style={{ color: th.sub, fontWeight: '600', fontSize: 13, marginBottom: 4 }}>{kicker}</Text> : null}
+      <Text style={{ color: th.text, fontSize: 34, fontWeight: '700', letterSpacing: -1.4, lineHeight: 40 }}>{title}</Text>
+    </PageTop>
   );
 }
 
@@ -189,7 +210,7 @@ export function ItemRow({ item, categories }: { item: Item; categories: Category
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/item/[id]', params: { id: item.id } })}
-      style={({ pressed }) => [s.row, th.shadow, { backgroundColor: th.card, opacity: pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [s.row, { backgroundColor: th.card, borderWidth: 1, borderColor: th.border, opacity: pressed ? 0.85 : 1 }]}
     >
       <View style={[s.iconBox, { backgroundColor: tint(color, 0.14) }]}><Text style={{ fontSize: 20 }}>{icon}</Text></View>
       <View style={{ flex: 1 }}>
@@ -215,18 +236,18 @@ export function Button({ label, onPress, disabled, secondary }: {
   return (
     <Pressable
       onPress={onPress} disabled={disabled}
-      style={({ pressed }) => [s.btn, { backgroundColor: secondary ? th.field : th.primary, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [s.btn, secondary ? { backgroundColor: th.card, borderWidth: 1, borderColor: th.border } : { backgroundColor: th.hero }, { opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }]}
     >
-      <Text style={{ color: secondary ? th.text : '#fff', fontWeight: '700', fontSize: 15 }}>{label}</Text>
+      <Text style={{ color: secondary ? th.text : '#fff', fontWeight: '700', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
 
 export const s = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 18, marginBottom: 10, alignItems: 'center' },
+  row: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 20, marginBottom: 10, alignItems: 'center' },
   iconBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '700' },
-  btn: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, alignItems: 'center' },
-  input: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  btn: { paddingVertical: 14, paddingHorizontal: 18, borderRadius: 100, alignItems: 'center' },
+  input: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, borderWidth: 1, borderColor: '#e4e6e1' },
   h1: { fontSize: 24, fontWeight: '700' },
 });

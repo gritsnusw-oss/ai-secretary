@@ -17,6 +17,9 @@ export interface Item {
   dueDate?: string | null;
   /** Last day of a multi-day event such as a trip (YYYY-MM-DD); empty for a single day. */
   dueEndDate?: string | null;
+  /** True once the user swiped the activity as done (Schedule > Completed). */
+  completed?: boolean;
+  completedAt?: number;
   /** Local time (HH:MM, 24h) of the appointment, when the content names one. */
   dueTime?: string | null;
   status: ItemStatus;

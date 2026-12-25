@@ -130,6 +130,13 @@ export async function moveItem(item: Item, category: string) {
   });
 }
 
+/** Move an activity to Completed (or back to Pending/Active). */
+export async function setCompleted(item: Item, completed: boolean) {
+  await updateDoc(doc(itemsCol(uid()), item.id), completed
+    ? { completed: true, completedAt: Date.now() }
+    : { completed: deleteField(), completedAt: deleteField() });
+}
+
 /** Set or clear the appointment date and time by hand (e.g. when the AI misread it). */
 export async function setDue(item: Item, date: string | null, time: string | null, endDate: string | null = null) {
   await updateDoc(doc(itemsCol(uid()), item.id), {
